@@ -1,0 +1,162 @@
+{
+  "id": "12c537d7",
+  "topic": "Python 字典",
+  "created_at": "2026-12-03T11:37:11+08:00",
+  "session": {
+    "id": "12c537d7",
+    "topic": "Python 字典",
+    "phase": "LECTURE",
+    "turns": [
+      {
+        "speaker": "ORCHESTRATOR",
+        "text": "同学们，今天这节课我们聚焦「Python 字典」这个核心数据结构。它是用键值对存储和查找数据的利器，在实际编程中非常常用。接下来我们就一起认识字典的特点和基本用法。",
+        "phase": "INTRODUCTION",
+        "sources": [],
+        "counted": true,
+        "progress": null
+      },
+      {
+        "speaker": "LECTURER",
+        "text": "列表用方括号创建，元素之间用逗号分隔。\n列表是有序可变序列，元素可以是不同类型。\n",
+        "phase": "LECTURE",
+        "sources": [
+          "python/列表的创建与基本操作"
+        ],
+        "counted": true,
+        "progress": "知识点 1/18 · 列表的创建与基本操作"
+      },
+      {
+        "speaker": "LECTURER",
+        "text": "列表索引从 0 开始，负数索引从末尾计数。\n切片 `[start:stop:step]` 是左闭右开区间，`stop` 不包含在结果中，省略 `start` 表示从头开始，省略 `stop` 表示到末尾。\n```python\nnums = [10, 20, 30, 40, 50]\nprint(nums[0])     # 10\nprint(nums[-1])    # 50\nprint(nums[1:4])   # [20, 30, 40]\nprint(nums[::2])   # [10, 30, 50]\n```\n`nums[0]` 取第一个元素，因为索引从 0 开始。\n`nums[-1]` 用负数索引从末尾计数，得到最后一个元素 50。\n`nums[1:4]` 取索引 1 到 3 的元素，因为 `stop` 值 4 不包含在结果中。\n`nums[::2]` 省略 `start` 和 `stop`，从头到尾每隔 2 个取一个。\n易错点：切片 `stop` 不包含在结果中，写 `nums[1:4]` 不会得到索引 4 的元素。\n",
+        "phase": "LECTURE",
+        "sources": [
+          "python/列表索引与切片"
+        ],
+        "counted": true,
+        "progress": "知识点 2/18 · 列表索引与切片（第 1/3 部分）"
+      },
+      {
+        "speaker": "LECTURER",
+        "text": "当 `step` 为负数时，切片方向反转，此时 `start` 的默认值变为末尾，`stop` 的默认值变为开头之前。\n负步长切片仍遵循左闭右开，但取的是从 `start` 向 `stop` 递减方向上的元素。\n```python\nnums = [10, 20, 30, 40, 50]\nprint(nums[::-1])    # [50, 40, 30, 20, 10]\nprint(nums[4:1:-1])  # [50, 40, 30]\nprint(nums[-2::-2])  # [40, 20]\nprint(nums[1:4:-1])  # []\n```\n`nums[::-1]` 省略两端并令 `step=-1`，因此从末尾逐个反向取到开头。\n`nums[4:1:-1]` 从索引 4 开始向索引 1（不含）递减，得到 `[50, 40, 30]`。\n`nums[1:4:-1]` 因起点在终点左侧而方向矛盾，结果为空列表。\n易错点：负步长时 `start` 默认是末尾而非 0，`stop` 默认是开头之前而非末尾，别照搬正步长的默认规则。\n易错点：`start` 与 `stop` 的方向与 `step` 符号不一致时会静默返回空列表，而不是报错。",
+        "phase": "LECTURE",
+        "sources": [
+          "python/列表索引与切片"
+        ],
+        "counted": true,
+        "progress": "知识点 3/18 · 列表索引与切片（第 2/3 部分）"
+      }
+    ],
+    "user_answers": []
+  },
+  "state": {
+    "cursor": 3,
+    "since_refresh": 0,
+    "rounds": 16,
+    "covered": {
+      "lists_and_loops.md#列表的创建与基本操作": [
+        "列表用方括号创建，元素之间用逗号分隔。 列表是有序可变序列，元素可以是不同类型。"
+      ],
+      "lists_and_loops.md#列表索引与切片": [
+        "列表索引从 0 开始，负数索引从末尾计数。 切片 `[start:stop:step]` 是左闭右开区间，`stop` 不包含在结果中，省略 `start` 表示从头开始，省略 `stop` 表示到末…",
+        "当 `step` 为负数时，切片方向反转，此时 `start` 的默认值变为末尾，`stop` 的默认值变为开头之前。 负步长切片仍遵循左闭右开，但取的是从 `start` 向 `stop` 递减方向…"
+      ]
+    },
+    "plan": [
+      [
+        "lists_and_loops.md#列表的创建与基本操作",
+        1,
+        1
+      ],
+      [
+        "lists_and_loops.md#列表索引与切片",
+        1,
+        3
+      ],
+      [
+        "lists_and_loops.md#列表索引与切片",
+        2,
+        3
+      ],
+      [
+        "lists_and_loops.md#列表索引与切片",
+        3,
+        3
+      ],
+      [
+        "lists_and_loops.md#列表常用方法",
+        1,
+        2
+      ],
+      [
+        "lists_and_loops.md#列表常用方法",
+        2,
+        2
+      ],
+      [
+        "lists_and_loops.md#for 循环遍历列表",
+        1,
+        1
+      ],
+      [
+        "lists_and_loops.md#range 函数",
+        1,
+        2
+      ],
+      [
+        "lists_and_loops.md#range 函数",
+        2,
+        2
+      ],
+      [
+        "lists_and_loops.md#while 循环",
+        1,
+        2
+      ],
+      [
+        "lists_and_loops.md#while 循环",
+        2,
+        2
+      ],
+      [
+        "lists_and_loops.md#break 与 continue",
+        1,
+        2
+      ],
+      [
+        "lists_and_loops.md#break 与 continue",
+        2,
+        2
+      ],
+      [
+        "lists_and_loops.md#列表推导式",
+        1,
+        3
+      ],
+      [
+        "lists_and_loops.md#列表推导式",
+        2,
+        3
+      ],
+      [
+        "lists_and_loops.md#列表推导式",
+        3,
+        3
+      ],
+      [
+        "lists_and_loops.md#常见错误与避坑",
+        1,
+        2
+      ],
+      [
+        "lists_and_loops.md#常见错误与避坑",
+        2,
+        2
+      ]
+    ]
+  },
+  "material": null,
+  "summary": null,
+  "quiz": null,
+  "quiz_result": null,
+  "updated_at": "2026-12-03T11:38:31+08:00"
+}

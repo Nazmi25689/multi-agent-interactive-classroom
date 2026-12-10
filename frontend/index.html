@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多智能体互动课堂 · 列表与循环</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/style.css" />
+  <!-- 代码高亮主题（本地文件，见 vendor/） -->
+  <link rel="stylesheet" href="/vendor/highlightjs-atom-one-dark.min.css" />
+</head>
+<body data-phase="IDLE">
+  <div class="app">
+    <!-- 顶部：标题 + 阶段徽章 -->
+    <header class="topbar">
+      <h1 class="title"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>多智能体互动课堂</h1>
+      <div class="topbar-right">
+        <span class="replay-status" id="replayStatus"></span>
+        <button class="btn btn-ghost btn-sm" id="historyBtn" type="button">我的课程</button>
+        <button class="btn btn-ghost btn-sm" id="replayBtn" type="button">回放</button>
+        <button class="btn btn-ghost btn-sm" id="prepToggle" type="button">新建课程</button>
+        <div class="phase-badge" id="phaseBadge">未开始</div>
+      </div>
+    </header>
+
+    <!-- 备课视图：关键词 → 大纲 → 上课 -->
+    <section class="prep-view" id="prepView" hidden>
+      <div class="prep-card">
+        <h2 class="prep-title">想学点什么？</h2>
+        <p class="prep-sub">给出一个主题和你的学习需求，先生成大纲，再开始上课。</p>
+
+        <label class="prep-label" for="prepTopic">学习主题</label>
+        <input class="input prep-input" id="prepTopic" type="text"
+               placeholder="例如：Python 的列表与循环" autocomplete="off" />
+
+        <label class="prep-label" for="prepKeywords">补充要求（可选）</label>
+        <input class="input prep-input" id="prepKeywords" type="text"
+               placeholder="例如：多讲例子、别太数学、想应付考试" autocomplete="off" />
+
+        <div class="prep-row">
+          <div class="prep-col">
+            <label class="prep-label" for="prepLevel">我的水平</label>
+            <select class="input prep-input" id="prepLevel">
+              <option value="零基础">零基础</option>
+              <option value="学过一点">学过一点</option>
+              <option value="想复习">想复习</option>
+            </select>
+          </div>
+          <div class="prep-col">
+            <label class="prep-label" for="prepMinutes">想要多长</label>
+            <select class="input prep-input" id="prepMinutes">
+              <option value="10">10 分钟（快速过一遍）</option>
+              <option value="20" selected>20 分钟（一节课）</option>
+              <option value="40">40 分钟（讲细一点）</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary prep-submit" id="prepBtn">生成教学大纲</button>
+        <p class="prep-status" id="prepStatus"></p>
+      </div>
+
+      <div class="outline-panel" id="outlinePanel" hidden>
+        <h2 class="prep-title">这节课会讲这些</h2>
+        <p class="outline-meta" id="outlineMeta"></p>
+        <ul class="outline-list" id="outlineList"></ul>
+        <div class="outline-actions">
+          <button class="btn btn-ghost" id="outlineBack">重新生成</button>
+          <button class="btn btn-primary" id="startLessonBtn">就按这个上</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 课程历史：上过的课都在这里，点「回顾」可以直接翻开重看 -->
+    <section class="history-view" id="historyView" hidden>
+      <div class="history-card">
+        <h2 class="prep-title">我的课程</h2>
+        <p class="prep-sub">上过的课都留在本机，随时可以翻回来复习；进行中的课也能接着上。</p>
+        <p class="prep-status" id="historyStatus">加载中…</p>
+        <ul class="history-list" id="historyList"></ul>
+      </div>
+    </section>
+
+    <!-- 主体：左消息流 + 右总结面板 -->
+    <main class="main">
+      <div class="classroom-stage">
+        <h2 id="classroomTopic">列表与循环</h2>
+        <button class="btn btn-ghost btn-sm" id="conceptMapBtn" type="button" aria-haspopup="dialog">概念图</button>
+        <ol class="lesson-track" aria-label="课堂进度">
+          <li data-stage="INTRODUCTION">开场</li>
+          <li data-stage="LECTURE">讲解</li>
+          <li data-stage="QUESTION">提问</li>
+          <li data-stage="DISCUSSION">讨论</li>
+          <li data-stage="SUMMARY">总结</li>
+        </ol>
+      </div>
+      <section class="chat" id="chat">
+        <div class="empty-hint" id="emptyHint"></div>
+      </section>
+
+      <aside class="summary-panel" id="summaryPanel">
+        <h2 class="summary-title">课堂总结</h2>
+        <p class="summary-empty" id="summaryEmpty">下课后这里会显示知识点清单、重难点、高频错题与个人薄弱项。</p>
+        <div class="summary-content" id="summaryContent" hidden>
+          <div class="summary-block">
+            <h3>知识点清单</h3>
+            <ul id="knowledgePoints"></ul>
+          </div>
+          <div class="summary-block">
+            <h3>重难点</h3>
+            <ul id="keyPoints"></ul>
+          </div>
+          <div class="summary-block">
+            <h3>高频错题</h3>
+            <ul id="commonMistakes"></ul>
+          </div>
+          <div class="summary-block">
+            <h3>个人薄弱项</h3>
+            <ul id="weakAreas"></ul>
+          </div>
+          <div class="summary-block">
+            <h3>来源</h3>
+            <ul id="summarySources"></ul>
+          </div>
+          <button class="btn btn-ghost summary-download" id="downloadBtn" type="button">
+            下载笔记（Markdown）
+          </button>
+        </div>
+
+        <!-- 课后小测：下课后出现，3 道题，判分后错题会并入上面的总结 -->
+        <div class="quiz-panel" id="quizPanel" hidden>
+          <h3 class="quiz-title">课后小测</h3>
+          <p class="quiz-sub" id="quizHint">提交后查看得分，错题会记进个人薄弱项。</p>
+          <button class="btn btn-primary quiz-start" id="quizStartBtn" type="button">
+            开始小测
+          </button>
+          <form class="quiz-form" id="quizForm" hidden></form>
+          <div class="quiz-result" id="quizResult" hidden></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 底部：输入框 + 下一步 + 自动播放 + 暂停/继续 -->
+    <footer class="bottombar">
+      <input
+        class="input"
+        id="input"
+        type="text"
+        aria-label="课堂发言"
+        placeholder="输入你的发言（留空则让总控推进）…"
+        autocomplete="off"
+      />
+      <button class="btn btn-primary" id="stepBtn">下一步</button>
+      <label class="auto-label">
+        <input type="checkbox" id="autoPlay" />
+        <span>自动播放</span>
+      </label>
+      <button class="btn btn-ghost" id="pauseBtn" disabled>暂停</button>
+      <button class="btn btn-ghost" id="endBtn" disabled>提前下课</button>
+      <button class="btn btn-ghost" id="startBtn">开始上课</button>
+    </footer>
+  </div>
+
+  <!-- 来源原文弹层：点气泡底部的来源徽章时打开 -->
+  <dialog class="source-modal" id="sourceModal" aria-labelledby="sourceModalTitle">
+    <div class="source-modal-card">
+      <div class="source-modal-head">
+        <h3 class="source-modal-title" id="sourceModalTitle">讲义原文</h3>
+        <button class="btn btn-ghost btn-sm" id="sourceModalClose" type="button" autofocus>关闭</button>
+      </div>
+      <p class="source-modal-meta" id="sourceModalMeta"></p>
+      <div class="source-modal-body" id="sourceModalBody"></div>
+    </div>
+  </dialog>
+
+  <dialog class="source-modal" id="conceptMap" aria-labelledby="conceptMapTitle">
+    <div class="source-modal-card concept-card">
+      <div class="source-modal-head">
+        <h3 class="source-modal-title" id="conceptMapTitle">课程概念图</h3>
+        <form method="dialog"><button class="btn btn-ghost btn-sm" autofocus>关闭</button></form>
+      </div>
+      <p class="concept-status" id="conceptStatus" role="status"></p>
+      <div class="concept-content" id="conceptContent" hidden>
+        <p class="concept-root" id="conceptTopic"></p>
+        <ul class="concept-branches" id="conceptNodes"></ul>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="welcomeTemplate">
+    <article class="welcome">
+      <div class="welcome-copy">
+        <h2>把想学的，<br>变成一堂课<span aria-hidden="true">。</span></h2>
+        <p>选个主题，和 AI 老师、同学一起学。随时插话，课后用小测检验自己学会了什么。</p>
+        <div class="welcome-actions">
+          <button type="button" class="btn btn-primary" data-welcome="prepare">生成我的课程</button>
+          <button type="button" class="btn btn-ghost" data-welcome="example">试学示例课</button>
+        </div>
+      </div>
+      <div class="welcome-art" aria-hidden="true">
+        <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
+        <span class="orbit-spark spark-one">✦</span><span class="orbit-spark spark-two">✦</span>
+        <div class="study-note note-teacher"><span>主讲老师</span><strong>从第 0 个开始</strong><code>fruits[0]</code></div>
+        <div class="study-note note-student"><span>AI 同学</span><strong>为什么从零开始？</strong></div>
+        <div class="study-note note-review"><span>课后小测</span><strong>再试一道</strong></div>
+      </div>
+    </article>
+  </template>
+
+  <!-- Markdown 解析 + 代码高亮：全部走本地文件（frontend/vendor/），不依赖外网 CDN。
+       版本锁定：marked 15.0.7、highlight.js 11.11.1（common 语言包，含 python）。
+       这样在评委的校园网、内网或离线环境下页面也不会白屏。 -->
+  <script src="/vendor/marked.min.js"></script>
+  <script src="/vendor/highlight.min.js"></script>
+  <script>window.marked && marked.setOptions({ breaks: true, gfm: true });</script>
+  <script src="/app.js"></script>
+  <script src="/classroom-extras.js"></script>
+</body>
+</html>
